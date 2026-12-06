@@ -111,6 +111,36 @@ function createOrderCard(order) {
   const actions = document.createElement('div');
   actions.className = 'actions';
 
+  if (isPaid && !order.book_url) {
+    const generateButton = document.createElement('button');
+    generateButton.textContent = 'Generate PDF';
+
+    generateButton.addEventListener('click', async () => {
+      if (!confirm('Generate a PDF preview for this order?')) return;
+
+      generateButton.disabled = true;
+      generateButton.textContent = 'Generating...';
+
+      try {
+        await api('/api/generate-pdf', {
+          method: 'POST',
+          body: JSON.stringify({
+            orderId: order.id
+          })
+        });
+
+        await loadOrders();
+
+      } catch (error) {
+        alert(error.message);
+        generateButton.disabled = false;
+        generateButton.textContent = 'Generate PDF';
+      }
+    });
+
+    actions.appendChild(generateButton);
+  }
+
   if (!isPaid) {
     const button = document.createElement('button');
     button.textContent = 'Confirm Payment';
