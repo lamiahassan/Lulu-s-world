@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lulu's World - Line Art Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f8f8;
+      color: #142d46;
+      padding: 20px;
+      max-width: 650px;
+      margin: auto;
+    }
+    h1 { color: #142d46; }
+    button, input {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 12px 0;
+      box-sizing: border-box;
+      font-size: 16px;
+    }
+    button {
+      background: #36c5c5;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    button:disabled { opacity: .5; }
+    img {
+      width: 100%;
+      margin-top: 15px;
+      background: white;
+    }
+    #status { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+  <h1>Lulu's World</h1>
+  <h2>Line Art Model Test</h2>
+
+  <p>
+    This test runs the drawing model in your browser.
+    Your selected photo is not uploaded.
+  </p>
+
+  <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+
+  <button id="load">1. Load drawing model</button>
+  <button id="run" disabled>2. Create coloring page</button>
+
+  <p id="status">Choose a photo to begin.</p>
+
+  <div id="result"></div>
+
+  <button id="download" hidden>Download PNG</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+
+  <script>
+    const photoInput = document.getElementById('photo');
+    const loadButton = document.getElementById('load');
+    const runButton = document.getElementById('run');
+    const downloadButton = document.getElementById('download');
+    const status = document.getElementById('status');
+    const result = document.getElementById('result');
+
+    let session = null;
+    let outputUrl = null;
+
+    loadButton.onclick = async () => {
+      try {
+        loadButton.disabled = true;
+        status.textContent = 'Downloading model (about 17 MB)...';
+
+        ort.env.wasm.numThreads = 1;
+        ort.env.wasm.wasmPaths =
+          'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+
+        session = await ort.InferenceSession.create(
+          'https://huggingface.co/rocca/informative-drawings-line-art-onnx/resolve/main/model.onnx',
+          { executionProviders: ['wasm'] }
+        );
+
+        status.textContent = 'Model loaded successfully.';
+        runButton.disabled = false;
+
+      } catch (error) {
+        console.error(error);
+        status.textContent =
+          'Could not load model: ' + error.message;
+        loadButton.disabled = false;
+      }
+    };
+
+    runButton.onclick = async () => {
+      const file = photoInput.files[0];
+
+      if (!file) {
+        status.textContent = 'Please select a photo first.';
+        return;
+      }
+
+      try {
+        runButton.disabled = true;
+        downloadButton.hidden = true;
+        status.textContent = 'Preparing photo...';
+
+        const bitmap = await createImageBitmap(file);
+
+        const scale = Math.min(
+          1,
+          768 / Math.max(bitmap.width, bitmap.height)
+        );
+
+        const width = Math.max(1, Math.round(bitmap.width * scale));
+        const height = Math.max(1, Math.round(bitmap.height * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d', {
+          willReadFrequently: true
+        });
+
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+
+        const pixels = ctx.getImageData(0, 0, width, height).data;
+        const inputData = new Float32Array(3 * width * height);
+        const area = width * height;
+
+        for (let i = 0; i < area; i++) {
+          inputData[i] = pixels[i * 4] / 255;
+          inputData[area + i] = pixels[i * 4 + 1] / 255;
+          inputData[2 * area + i] = pixels[i * 4 + 2] / 255;
+        }
+
+        status.textContent = 'Drawing... Please wait.';
+
+        const tensor = new ort.Tensor(
+          'float32',
+          inputData,
+          [1, 3, height, width]
+        );
+
+        const outputs = await session.run({ input: tensor });
+        const output = outputs.output;
+
+        const outWidth = output.dims[3];
+        const outHeight = output.dims[2];
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outWidth;
+        outCanvas.height = outHeight;
+
+        const outCtx = outCanvas.getContext('2d');
+        const imageData = outCtx.createImageData(outWidth, outHeight);
+
+        for (let i = 0; i < output.data.length; i++) {
+          const value = Math.max(
+            0,
+            Math.min(255, Math.round(output.data[i] * 255))
+          );
+
+          const p = i * 4;
+          imageData.data[p] = value;
+          imageData.data[p + 1] = value;
+          imageData.data[p + 2] = value;
+          imageData.data[p + 3] = 255;
+        }
+
+        outCtx.putImageData(imageData, 0, 0);
+
+        const blob = await new Promise(resolve =>
+          outCanvas.toBlob(resolve, 'image/png')
+        );
+
+        if (!blob) throw new Error('Could not create PNG.');
+
+        if (outputUrl) URL.revokeObjectURL(outputUrl);
+        outputUrl = URL.createObjectURL(blob);
+
+        result.replaceChildren();
+
+        const image = document.createElement('img');
+        image.src = outputUrl;
+        image.alt = 'Generated coloring page';
+        result.appendChild(image);
+
+        downloadButton.hidden = false;
+        status.textContent = 'Finished successfully!';
+
+      } catch (error) {
+        console.error(error);
+        status.textContent =
+          'Processing failed: ' + error.message;
+      } finally {
+        runButton.disabled = false;
+      }
+    };
+
+    downloadButton.onclick = () => {
+      if (!outputUrl) return;
+
+      const link = document.createElement('a');
+      link.href = outputUrl;
+      link.download = 'lulus-world-line-art.png';
+      link.click();
+    };
+  </script>
+</body>
+</html>
