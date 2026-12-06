@@ -1,0 +1,4 @@
+LULU'S WORLD
+Upload the CONTENTS of this folder to the ROOT of your new GitHub repository.
+Do not upload the ZIP itself. Do not use your The Style Edit repository.
+The form is a prototype and is not connected to a live order backend yet.
