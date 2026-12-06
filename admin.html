@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Lulu's World | Admin</title>
+  <style>
+    :root {
+      --navy: #142d46;
+      --turquoise: #36c5c5;
+      --cream: #f6f8f8;
+      --text: #263746;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--navy);
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      margin: 7px 0 0;
+      color: #bceeee;
+    }
+
+    main {
+      width: min(1100px, 94%);
+      margin: 30px auto;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 3px 18px #142d4610;
+      margin-bottom: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    input, button {
+      font: inherit;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #d5dddd;
+      margin: 12px 0;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      background: var(--turquoise);
+      color: #102b3d;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+    }
+
+    .primary {
+      background: var(--navy);
+      color: white;
+    }
+
+    .message {
+      margin-top: 12px;
+      color: #a33;
+    }
+
+    .orders {
+      display: grid;
+      gap: 16px;
+    }
+
+    .order {
+      border: 1px solid #e2eaea;
+      border-radius: 12px;
+      padding: 18px;
+      background: white;
+    }
+
+    .order h3 {
+      color: var(--navy);
+      margin-top: 0;
+    }
+
+    .order p {
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: #fff1d6;
+      color: #79520b;
+      font-size: 13px;
+    }
+
+    .paid {
+      background: #dff5e8;
+      color: #17653b;
+    }
+
+    .photo {
+      display: block;
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin: 12px 0;
+      background: #f2f5f5;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    a { color: #087e91; }
+
+    @media (min-width: 700px) {
+      .orders { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lulu's World</h1>
+    <p>Private Admin Dashboard</p>
+  </header>
+
+  <main>
+    <section id="loginPanel" class="panel">
+      <h2>Admin Login</h2>
+      <form id="loginForm">
+        <label for="password">Admin password</label>
+        <input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+        <button type="submit" id="loginButton">
+          Login
+        </button>
+      </form>
+      <p id="loginMessage" class="message"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="panel">
+        <h2>Orders</h2>
+        <button id="refreshButton" class="primary">
+          Refresh orders
+        </button>
+        <p id="dashboardMessage"></p>
+      </div>
+
+      <div id="orders" class="orders"></div>
+    </section>
+  </main>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
