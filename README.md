@@ -1,18 +1,26 @@
 # Lulu’s World — عالم لولو
 
-A responsive Arabic/English storefront prototype for a personalized 20-page coloring book.
+Arabic/English storefront for a personalized 20-page coloring book.
 
-## Current prototype
-- Navy + turquoise visual identity
-- A4 20-page custom coloring book concept
-- Price: 300 EGP; fixed shipping: 85 EGP; total: 385 EGP
-- InstaPay manual payment is planned, with admin verification
-- Front-end form is currently a visual prototype only. It does not create orders, upload images, verify phone numbers, accept payment proofs, or generate PDFs.
+## Current order flow
+- Creates a preliminary order through Vercel serverless functions.
+- Uploads the customer's image to the private `customer-uploads` Supabase bucket using a short-lived signed upload URL.
+- Saves the private storage path in `public.orders`.
+- Price: EGP 300 + fixed shipping EGP 85 = EGP 385.
 
-## Deploy
-1. Create a separate GitHub repository named `lulus-world`.
-2. Upload the contents of this folder to the repository root (so `index.html` is at the root).
-3. Import that repository into Vercel and deploy with the default static settings.
+This is an initial order-intake stage only. It does **not** yet verify WhatsApp ownership, accept payment proofs, send email/WhatsApp notifications, provide an admin dashboard, or generate the 20-page PDF. Do not advertise those functions as active until implemented and tested.
 
-## Before accepting real orders
-Create a separate Supabase project. Implement authenticated server-side endpoints, private storage buckets, row-level security, verified WhatsApp OTP, admin authentication, payment-proof review, secure image processing, PDF generation and notification delivery. Never put service-role keys, OpenAI keys, or WhatsApp API tokens in browser code.
+## Vercel environment variables
+Set these in Vercel → Project → Settings → Environment Variables, for Production (and Preview if desired):
+- `SUPABASE_URL` = the project URL, e.g. `https://YOUR_PROJECT_REF.supabase.co`
+- `SUPABASE_SERVICE_ROLE_KEY` = Supabase secret/service-role key. Add it only in Vercel's server environment; never in browser code, GitHub, or chat.
+
+Redeploy after adding variables.
+
+## Supabase requirements
+- Table: `public.orders` with columns from `supabase/schema.sql`.
+- Private storage bucket: `customer-uploads`.
+- RLS enabled on `public.orders`; only server-side service role performs inserts/updates.
+
+## Deployment
+Upload the contents of this folder to the root of the separate `lulus-world` GitHub repository, replacing existing files, then wait for Vercel to redeploy.

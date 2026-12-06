@@ -1,4 +1,10 @@
-LULU'S WORLD
-Upload the CONTENTS of this folder to the ROOT of your new GitHub repository.
-Do not upload the ZIP itself. Do not use your The Style Edit repository.
-The form is a prototype and is not connected to a live order backend yet.
+LULU'S WORLD — BACKEND ORDER INTAKE UPDATE
+1. Replace repository contents with this folder's contents (index.html at repository root).
+2. In Vercel Project Settings > Environment Variables, add:
+   SUPABASE_URL = https://YOUR_PROJECT_REF.supabase.co
+   SUPABASE_SERVICE_ROLE_KEY = Supabase secret/service-role key
+3. Apply to Production (and Preview if wanted), save, then redeploy.
+4. Never place the service-role key in browser code, GitHub, screenshots, or chat.
+5. Test a dummy order before sharing the website.
+This stage creates preliminary orders and securely stores the uploaded original image only.
+WhatsApp OTP, payment proof review, admin dashboard, notifications and PDF generation are not yet implemented.
